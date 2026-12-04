@@ -14,6 +14,7 @@ data class MdbListSettings(
     val showOnHero: Boolean = false,
     val accountScope: MdbListAuthScope? = null,
     val useMetacriticUser: Boolean = false,
+    val showAniListCommunity: Boolean = false,
 ) {
     val hasApiKey: Boolean
         get() = apiKey.isNotBlank()

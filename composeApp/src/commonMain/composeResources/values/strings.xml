@@ -4225,4 +4225,5 @@
     <string name="settings_ratings_reviews_title">Ratings &amp; Reviews</string>
     <string name="settings_ratings_reviews_description">Manage TMDB, MDBList and OMDb ratings and metadata</string>
     <string name="source_metacritic_user">Metacritic Users</string>
+    <string name="ratings_anilist_community">AniList community rating</string>
 </resources>

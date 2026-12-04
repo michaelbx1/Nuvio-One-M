@@ -30,6 +30,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.produceState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.features.anilist.AniListCommunityRating
+import com.nuvio.app.features.mdblist.MdbListSettingsRepository
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -153,13 +158,26 @@ fun DetailMetaInfo(
             }
         }
 
+        val ratingsSettings by remember {
+            MdbListSettingsRepository.ensureLoaded()
+            MdbListSettingsRepository.uiState
+        }.collectAsStateWithLifecycle()
+        val aniListScore by produceState<Int?>(null, meta.id, ratingsSettings.showAniListCommunity, showOverallRatings) {
+            value = null
+            if (ratingsSettings.showAniListCommunity && showOverallRatings) {
+                value = withTimeoutOrNull(5_000L) { AniListCommunityRating.lookup(meta.id) }
+            }
+        }
+        val visibleRatings = (if (isMdbListActive) meta.externalRatings else emptyList()) +
+            listOfNotNull(aniListScore?.takeIf { ratingsSettings.showAniListCommunity && showOverallRatings }
+                ?.let { MetaExternalRating("anilist", it.toDouble()) })
         AnimatedVisibility(
-            visible = isMdbListActive && meta.externalRatings.isNotEmpty(),
+            visible = visibleRatings.isNotEmpty(),
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
             DetailRatingsRow(
-                ratings = meta.externalRatings,
+                ratings = visibleRatings,
                 horizontalScrollPadding = horizontalScrollPadding,
             )
         }
@@ -432,6 +450,14 @@ private val ratingVisuals = listOf(
         logoWidth = 16.dp,
         valueColor = Color(0xFFFFCC33),
         format = { "${formatOneDecimal(it)}/10" },
+    ),
+    RatingVisuals(
+        source = "anilist",
+        displayName = "AniList",
+        logo = Res.drawable.anilist_logo,
+        logoWidth = 16.dp,
+        valueColor = Color(0xFF3DB4F2),
+        format = ::formatPercent,
     ),
 )
 

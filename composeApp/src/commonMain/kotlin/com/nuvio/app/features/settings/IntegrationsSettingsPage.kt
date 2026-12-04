@@ -5,6 +5,11 @@ import androidx.compose.material.icons.rounded.CloudQueue
 import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material.icons.rounded.Theaters
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.features.mdblist.MdbListSettingsRepository
+import nuvio.composeapp.generated.resources.ratings_anilist_community
 import com.nuvio.app.features.discord.DiscordRpcPlatform
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_page_debrid
@@ -98,6 +103,18 @@ internal fun LazyListScope.ratingsReviewsContent(
                     icon = Icons.Rounded.Theaters,
                     isTablet = isTablet,
                     onClick = onOmdbClick,
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                val ratingsSettings by remember {
+                    MdbListSettingsRepository.ensureLoaded()
+                    MdbListSettingsRepository.uiState
+                }.collectAsStateWithLifecycle()
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.ratings_anilist_community),
+                    checked = ratingsSettings.showAniListCommunity,
+                    enabled = true,
+                    isTablet = isTablet,
+                    onCheckedChange = MdbListSettingsRepository::setShowAniListCommunity,
                 )
             }
         }

@@ -20,6 +20,7 @@ actual object MdbListSettingsStorage {
     private const val useTomatoesKey = "mdblist_use_tomatoes"
     private const val useMetacriticKey = "mdblist_use_metacritic"
     private const val useMetacriticUserKey = "mdblist_use_metacritic_user"
+    private const val showAniListCommunityKey = "ratings_show_anilist_community"
     private const val useTraktKey = "mdblist_use_trakt"
     private const val useLetterboxdKey = "mdblist_use_letterboxd"
     private const val useAudienceKey = "mdblist_use_audience"
@@ -33,6 +34,7 @@ actual object MdbListSettingsStorage {
         useTomatoesKey,
         useMetacriticKey,
         useMetacriticUserKey,
+        showAniListCommunityKey,
         useTraktKey,
         useLetterboxdKey,
         useAudienceKey,
@@ -92,6 +94,12 @@ actual object MdbListSettingsStorage {
         saveBoolean(useMetacriticUserKey, enabled)
     }
 
+    actual fun loadShowAniListCommunity(): Boolean? = loadBoolean(showAniListCommunityKey)
+
+    actual fun saveShowAniListCommunity(enabled: Boolean) {
+        saveBoolean(showAniListCommunityKey, enabled)
+    }
+
     actual fun loadUseTrakt(): Boolean? = loadBoolean(useTraktKey)
 
     actual fun saveUseTrakt(enabled: Boolean) {
@@ -147,6 +155,7 @@ actual object MdbListSettingsStorage {
         loadUseTomatoes()?.let { put(useTomatoesKey, encodeSyncBoolean(it)) }
         loadUseMetacritic()?.let { put(useMetacriticKey, encodeSyncBoolean(it)) }
         loadUseMetacriticUser()?.let { put(useMetacriticUserKey, encodeSyncBoolean(it)) }
+        loadShowAniListCommunity()?.let { put(showAniListCommunityKey, encodeSyncBoolean(it)) }
         loadUseTrakt()?.let { put(useTraktKey, encodeSyncBoolean(it)) }
         loadUseLetterboxd()?.let { put(useLetterboxdKey, encodeSyncBoolean(it)) }
         loadUseAudience()?.let { put(useAudienceKey, encodeSyncBoolean(it)) }
@@ -166,6 +175,7 @@ actual object MdbListSettingsStorage {
         payload.decodeSyncBoolean(useTomatoesKey)?.let(::saveUseTomatoes)
         payload.decodeSyncBoolean(useMetacriticKey)?.let(::saveUseMetacritic)
         payload.decodeSyncBoolean(useMetacriticUserKey)?.let(::saveUseMetacriticUser)
+        payload.decodeSyncBoolean(showAniListCommunityKey)?.let(::saveShowAniListCommunity)
         payload.decodeSyncBoolean(useTraktKey)?.let(::saveUseTrakt)
         payload.decodeSyncBoolean(useLetterboxdKey)?.let(::saveUseLetterboxd)
         payload.decodeSyncBoolean(useAudienceKey)?.let(::saveUseAudience)

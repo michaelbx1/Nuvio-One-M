@@ -26,6 +26,7 @@ object MdbListSettingsRepository {
     private var useTomatoes = true
     private var useMetacritic = true
     private var useMetacriticUser = false
+    private var showAniListCommunity = false
     private var useTrakt = true
     private var useLetterboxd = true
     private var useAudience = true
@@ -71,6 +72,14 @@ object MdbListSettingsRepository {
         showOnHero = value
         publish()
         MdbListSettingsStorage.saveShowOnHero(value)
+    }
+
+    fun setShowAniListCommunity(value: Boolean) {
+        ensureLoaded()
+        if (showAniListCommunity == value) return
+        showAniListCommunity = value
+        MdbListSettingsStorage.saveShowAniListCommunity(value)
+        publish()
     }
 
     fun setProviderEnabled(providerId: String, value: Boolean) {
@@ -126,6 +135,7 @@ object MdbListSettingsRepository {
         useTomatoes = MdbListSettingsStorage.loadUseTomatoes() ?: true
         useMetacritic = MdbListSettingsStorage.loadUseMetacritic() ?: true
         useMetacriticUser = MdbListSettingsStorage.loadUseMetacriticUser() ?: false
+        showAniListCommunity = MdbListSettingsStorage.loadShowAniListCommunity() ?: false
         useTrakt = MdbListSettingsStorage.loadUseTrakt() ?: true
         useLetterboxd = MdbListSettingsStorage.loadUseLetterboxd() ?: true
         useAudience = MdbListSettingsStorage.loadUseAudience() ?: true
@@ -143,6 +153,7 @@ object MdbListSettingsRepository {
             useTomatoes = useTomatoes,
             useMetacritic = useMetacritic,
             useMetacriticUser = useMetacriticUser,
+            showAniListCommunity = showAniListCommunity,
             useTrakt = useTrakt,
             useLetterboxd = useLetterboxd,
             useAudience = useAudience,

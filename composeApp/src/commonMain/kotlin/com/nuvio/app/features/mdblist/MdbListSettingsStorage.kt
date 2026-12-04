@@ -17,6 +17,8 @@ internal expect object MdbListSettingsStorage {
     fun saveUseMetacritic(enabled: Boolean)
     fun loadUseMetacriticUser(): Boolean?
     fun saveUseMetacriticUser(enabled: Boolean)
+    fun loadShowAniListCommunity(): Boolean?
+    fun saveShowAniListCommunity(enabled: Boolean)
     fun loadUseTrakt(): Boolean?
     fun saveUseTrakt(enabled: Boolean)
     fun loadUseLetterboxd(): Boolean?
