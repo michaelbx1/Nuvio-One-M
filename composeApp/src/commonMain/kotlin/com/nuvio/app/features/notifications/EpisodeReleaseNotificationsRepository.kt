@@ -130,6 +130,14 @@ object EpisodeReleaseNotificationsRepository {
         requestRefresh()
     }
 
+    fun setContentAlert(origin: ContentAlertOrigin, kind: ContentAlertKind, enabled: Boolean) {
+        ensureLoaded()
+        _uiState.value = _uiState.value.copy(
+            contentAlerts = _uiState.value.contentAlerts.withEnabled(origin, kind, enabled)
+        )
+        persist()
+    }
+
     fun setEnabled(enabled: Boolean) {
         ensureLoaded()
         scope.launch {
@@ -278,6 +286,7 @@ object EpisodeReleaseNotificationsRepository {
 
         _uiState.value = EpisodeReleaseNotificationsUiState(
             isEnabled = stored?.enabled ?: false,
+            contentAlerts = ContentAlertSettings(ContentAlertSettings.choices.filter { "${it.origin.name}:${it.kind.name}" in stored?.enabledContentAlerts.orEmpty() }.toSet()),
             permissionGranted = false,
             scheduledCount = 0,
             testTargetTitle = null,
@@ -291,6 +300,7 @@ object EpisodeReleaseNotificationsRepository {
             json.encodeToString(
                 StoredEpisodeReleaseNotificationsPayload(
                     enabled = _uiState.value.isEnabled,
+                    enabledContentAlerts = _uiState.value.contentAlerts.enabled.map { "${it.origin.name}:${it.kind.name}" }.sorted(),
                     followedShows = trackedShowsByKey.values
                         .sortedWith(compareBy(TrackedFollowedShow::contentType, TrackedFollowedShow::contentId)),
                     cachedRequests = cachedRequestsByShowKey,

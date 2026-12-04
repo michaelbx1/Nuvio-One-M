@@ -16,6 +16,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.notifications.EpisodeReleaseNotificationsRepository
 import com.nuvio.app.features.notifications.EpisodeReleaseNotificationsUiState
+import com.nuvio.app.features.notifications.ContentAlertOrigin
+import com.nuvio.app.features.notifications.ContentAlertKind
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.settings_notifications_disabled_in_app
 import nuvio.composeapp.generated.resources.settings_notifications_episode_release_alerts
@@ -49,6 +51,34 @@ internal fun LazyListScope.notificationsSettingsContent(
                     isTablet = isTablet,
                     onCheckedChange = EpisodeReleaseNotificationsRepository::setEnabled,
                 )
+            }
+        }
+    }
+
+    ContentAlertOrigin.entries.forEach { origin ->
+        item {
+            SettingsSection(
+                title = if (origin == ContentAlertOrigin.IPTV) "IPTV provider alerts" else "Nuvio addon alerts",
+                isTablet = isTablet,
+            ) {
+                SettingsGroup(isTablet = isTablet) {
+                    ContentAlertKind.entries.forEach { kind ->
+                        val title = when (kind) {
+                            ContentAlertKind.MOVIE_ADDED -> "Newly added movies"
+                            ContentAlertKind.SHOW_ADDED -> "Newly added shows"
+                            ContentAlertKind.MOVIE_RELEASED -> "Newly released movies"
+                            ContentAlertKind.EPISODE_RELEASED -> "Newly released episodes"
+                        }
+                        SettingsSwitchRow(
+                            title = title,
+                            description = "Saved preference; catalog monitoring is not connected yet",
+                            checked = uiState.contentAlerts.isEnabled(origin, kind),
+                            enabled = !uiState.isLoading,
+                            isTablet = isTablet,
+                            onCheckedChange = { EpisodeReleaseNotificationsRepository.setContentAlert(origin, kind, it) },
+                        )
+                    }
+                }
             }
         }
     }

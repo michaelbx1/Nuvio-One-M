@@ -15,6 +15,7 @@ import kotlin.math.abs
 
 data class EpisodeReleaseNotificationsUiState(
     val isEnabled: Boolean = false,
+    val contentAlerts: ContentAlertSettings = ContentAlertSettings(),
     val isLoading: Boolean = false,
     val permissionGranted: Boolean = false,
     val scheduledCount: Int = 0,
@@ -27,6 +28,7 @@ data class EpisodeReleaseNotificationsUiState(
 @Serializable
 internal data class StoredEpisodeReleaseNotificationsPayload(
     val enabled: Boolean = false,
+    val enabledContentAlerts: List<String> = emptyList(),
     val followedShows: List<TrackedFollowedShow> = emptyList(),
     val cachedRequests: Map<String, List<EpisodeReleaseNotificationRequest>> = emptyMap(),
 )
