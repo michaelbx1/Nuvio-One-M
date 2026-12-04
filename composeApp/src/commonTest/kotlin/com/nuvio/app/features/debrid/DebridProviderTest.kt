@@ -25,12 +25,18 @@ class DebridProviderTest {
     }
 
     @Test
-    fun `real debrid stays hidden from local addon capability paths`() {
+    fun `real debrid is visible with cloud access but not local addon resolution`() {
         assertTrue(DebridProviders.RealDebrid.authMethod == DebridProviderAuthMethod.ApiKey)
-        assertFalse(DebridProviders.RealDebrid.visibleInUi)
+        assertTrue(DebridProviders.RealDebrid.visibleInUi)
         assertTrue(DebridProviders.RealDebrid.supports(DebridProviderCapability.ClientResolve))
         assertFalse(DebridProviders.RealDebrid.supports(DebridProviderCapability.LocalTorrentCacheCheck))
         assertFalse(DebridProviders.RealDebrid.supports(DebridProviderCapability.LocalTorrentResolve))
-        assertFalse(DebridProviders.RealDebrid.supports(DebridProviderCapability.CloudLibrary))
+        assertTrue(DebridProviders.RealDebrid.supports(DebridProviderCapability.CloudLibrary))
+    }
+    @Test
+    fun `cloud only providers are not stream resolvers`() {
+        val settings = DebridSettings(providerApiKeys = mapOf("alldebrid" to "ad", "putio" to "pi", "easydebrid" to "ed"))
+        assertTrue(DebridProviders.configuredResolverServices(settings).map { it.provider.id } == listOf("easydebrid"))
+        assertTrue(DebridProviders.configuredSourceNames(settings) == listOf("EasyDebrid Instant"))
     }
 }
