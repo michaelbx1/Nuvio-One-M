@@ -54,15 +54,14 @@ import androidx.media3.exoplayer.ExoPlayer
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 
 /** How long a card must be the one in view, without scrolling, before its preview starts. */
-private const val PREVIEW_DWELL_MS = 900L
+private const val PREVIEW_DWELL_MS = 2_000L
 
-/** How long a preview plays before the card goes back to its thumbnail. */
-private const val PREVIEW_LENGTH_MS = 20_000L
 
 /** A card that is on screen, for deciding which one should play. */
 internal class PreviewCandidate(val key: String, val visibleFraction: Float, val fromTop: Float)
@@ -76,8 +75,20 @@ internal fun rememberActivePreviewKey(
     enabled: Boolean,
     isScrolling: () -> Boolean,
     candidates: () -> List<PreviewCandidate>,
-): State<String?> = produceState<String?>(initialValue = null, enabled) {
-    if (!enabled) {
+): State<String?> {
+    val context = LocalContext.current.applicationContext
+    val wifiOnly = YouTubeSettings.previewWifiOnly(context)
+    val wifiAvailable by produceState(initialValue = !wifiOnly || previewHasWifi(context), enabled, wifiOnly) {
+        value = !wifiOnly || previewHasWifi(context)
+        if (enabled && wifiOnly) {
+            while (true) {
+                delay(1_000L)
+                value = previewHasWifi(context)
+            }
+        }
+    }
+    return produceState<String?>(initialValue = null, enabled, wifiAvailable) {
+    if (!enabled || !wifiAvailable) {
         value = null
         return@produceState
     }
@@ -87,14 +98,22 @@ internal fun rememberActivePreviewKey(
         } else {
             candidates().filter { it.visibleFraction >= 0.6f }.minByOrNull { it.fromTop }?.key
         }
-    }.distinctUntilChanged().collect { key ->
+    }.distinctUntilChanged().collectLatest { key ->
         value = null
         if (key != null) {
             delay(PREVIEW_DWELL_MS)
             value = key
         }
     }
+    }
 }
+
+private fun previewHasWifi(context: android.content.Context): Boolean = runCatching {
+    val connectivity = context.getSystemService(android.content.Context.CONNECTIVITY_SERVICE)
+        as android.net.ConnectivityManager
+    val network = connectivity.activeNetwork ?: return@runCatching false
+    connectivity.getNetworkCapabilities(network)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true
+}.getOrDefault(false)
 
 internal fun LazyListState.previewCandidates(): List<PreviewCandidate> {
     val info = layoutInfo
@@ -303,7 +322,7 @@ internal fun rememberFeedPreviewPlayer(): FeedPreviewPlayer {
 
 /**
  * A muted, low-resolution preview of [playable], faded in over the thumbnail once its first picture is ready. It
- * stops after [PREVIEW_LENGTH_MS], so a card left in view doesn't keep streaming.
+ * stops after the configured duration, so a card left in view doesn't keep streaming.
  */
 @Composable
 private fun PreviewVideo(
@@ -313,10 +332,11 @@ private fun PreviewVideo(
     onSoundChange: (Boolean) -> Unit,
     modifier: Modifier,
 ) {
+    val durationMs = YouTubeSettings.previewDurationSeconds(LocalContext.current) * 1000L
     var finished by remember(playable.videoId) { mutableStateOf(false) }
     LaunchedEffect(playable.videoId) {
         shared.play(playable)
-        delay(PREVIEW_LENGTH_MS)
+        delay(durationMs)
         finished = true
         shared.stop()
     }
