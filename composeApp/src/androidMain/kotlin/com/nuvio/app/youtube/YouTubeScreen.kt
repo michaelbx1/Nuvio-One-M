@@ -327,7 +327,8 @@ private fun FeedRows(
     onItem: (YtItem, List<YtItem>) -> Unit,
     onMoreRow: (Int) -> Unit,
 ) {
-    var soundOn by remember { mutableStateOf(false) }
+    val previewContext = LocalContext.current.applicationContext
+    var soundOn by remember(YouTubeSession.settingsVersion) { mutableStateOf(YouTubeSettings.previewSound(previewContext)) }
     val previewPlayer = rememberFeedPreviewPlayer()
     val gridState = rememberLazyGridState()
     val screenActive = LocalScreenActive.current
@@ -364,7 +365,7 @@ private fun FeedRows(
                     resolvePreview = resolvePreview,
                     previewPlayer = previewPlayer,
                     soundOn = soundOn,
-                    onSoundChange = { soundOn = it },
+                    onSoundChange = { soundOn = it; YouTubeSettings.setPreviewSound(previewContext, it) },
                 ) { onItem(item, row.items) }
             }
         }
@@ -490,7 +491,8 @@ private fun FeedGrid(
     onItem: (YtItem) -> Unit,
     onMore: () -> Unit,
 ) {
-    var soundOn by remember { mutableStateOf(false) }
+    val previewContext = LocalContext.current.applicationContext
+    var soundOn by remember(YouTubeSession.settingsVersion) { mutableStateOf(YouTubeSettings.previewSound(previewContext)) }
     val previewPlayer = rememberFeedPreviewPlayer()
     val gridState = rememberLazyGridState()
     val screenActive = LocalScreenActive.current
@@ -512,7 +514,7 @@ private fun FeedGrid(
                 resolvePreview = resolvePreview,
                 previewPlayer = previewPlayer,
                 soundOn = soundOn,
-                onSoundChange = { soundOn = it },
+                onSoundChange = { soundOn = it; YouTubeSettings.setPreviewSound(previewContext, it) },
             ) { onItem(item) }
         }
         if (state.canLoadMore) {

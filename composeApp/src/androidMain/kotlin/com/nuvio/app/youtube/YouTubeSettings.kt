@@ -171,6 +171,18 @@ object YouTubeSettings {
     fun feedPreview(context: Context) = prefs(context).getBoolean(KEY_FEED_PREVIEW, true)
     fun setFeedPreview(context: Context, on: Boolean) = prefs(context).edit().putBoolean(KEY_FEED_PREVIEW, on).apply()
 
+    val previewDurationChoices = listOf(5, 15, 30)
+    fun previewDurationSeconds(context: Context): Int =
+        prefs(context).getInt("preview_duration_seconds", 15).takeIf { it in previewDurationChoices } ?: 15
+    fun setPreviewDurationSeconds(context: Context, seconds: Int) =
+        prefs(context).edit().putInt("preview_duration_seconds", seconds.takeIf { it in previewDurationChoices } ?: 15).apply()
+    fun previewSound(context: Context) = prefs(context).getBoolean("preview_sound", false)
+    fun setPreviewSound(context: Context, on: Boolean) =
+        prefs(context).edit().putBoolean("preview_sound", on).apply()
+    fun previewWifiOnly(context: Context) = prefs(context).getBoolean("preview_wifi_only", false)
+    fun setPreviewWifiOnly(context: Context, on: Boolean) =
+        prefs(context).edit().putBoolean("preview_wifi_only", on).apply()
+
     /** The country whose videos show in News and Live; blank follows the device region. */
     fun contentRegion(context: Context): String = prefs(context).getString(KEY_CONTENT_REGION, "") ?: ""
     fun setContentRegion(context: Context, region: String) =

@@ -278,6 +278,33 @@ private fun YouTubeSettingsBody() {
                 isTablet = isTablet,
             ) { changed { YouTubeSettings.setFeedPreview(context, it) } }
             SettingsGroupDivider(isTablet)
+            SettingsSwitchRow(
+                title = "Preview sound",
+                description = "Play audio during automatic previews",
+                checked = YouTubeSettings.previewSound(context),
+                isTablet = isTablet,
+            ) { changed { YouTubeSettings.setPreviewSound(context, it) } }
+            SettingsGroupDivider(isTablet)
+            SettingsNavigationRow(
+                title = "Preview duration",
+                description = "Tap to choose 5, 15 or 30 seconds",
+                isTablet = isTablet,
+                trailingContent = { Text("${YouTubeSettings.previewDurationSeconds(context)} seconds") },
+            ) {
+                changed {
+                    val choices = YouTubeSettings.previewDurationChoices
+                    YouTubeSettings.setPreviewDurationSeconds(context,
+                        choices[(choices.indexOf(YouTubeSettings.previewDurationSeconds(context)) + 1) % choices.size])
+                }
+            }
+            SettingsGroupDivider(isTablet)
+            SettingsSwitchRow(
+                title = "Wi-Fi only previews",
+                description = "Don't automatically stream previews on cellular data",
+                checked = YouTubeSettings.previewWifiOnly(context),
+                isTablet = isTablet,
+            ) { changed { YouTubeSettings.setPreviewWifiOnly(context, it) } }
+            SettingsGroupDivider(isTablet)
             SettingsNavigationRow(
                 title = stringResource(Res.string.youtube_settings_content_region),
                 description = null,
