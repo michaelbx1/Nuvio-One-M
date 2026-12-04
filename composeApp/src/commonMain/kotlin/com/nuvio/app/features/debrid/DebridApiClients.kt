@@ -292,6 +292,9 @@ internal object RealDebridApiClient {
             fields = listOf("magnet" to magnet),
         )
 
+    suspend fun listTorrents(apiKey: String, page: Int, limit: Int): DebridApiResponse<List<RealDebridTorrentInfoDto>> =
+        request(method = "GET", url = "$BASE_URL/torrents?page=$page&limit=$limit", apiKey = apiKey)
+
     suspend fun getTorrentInfo(apiKey: String, id: String): DebridApiResponse<RealDebridTorrentInfoDto> =
         request(
             method = "GET",
