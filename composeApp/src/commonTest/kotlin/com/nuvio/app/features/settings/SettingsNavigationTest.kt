@@ -8,6 +8,15 @@ import kotlin.test.assertTrue
 
 class SettingsNavigationTest {
     @Test
+    fun ratingProvidersReturnToRatingsReviews() {
+        listOf(SettingsPage.TmdbEnrichment, SettingsPage.MdbListRatings, SettingsPage.Omdb).forEach { page ->
+            assertEquals(SettingsPage.RatingsReviews, page.previousPage())
+            assertEquals(SettingsCategory.Services, page.category)
+        }
+        assertEquals(SettingsPage.Integrations, SettingsPage.RatingsReviews.previousPage())
+    }
+
+    @Test
     fun layoutChildrenReturnToLayout() {
         listOf(
             SettingsPage.Homescreen,

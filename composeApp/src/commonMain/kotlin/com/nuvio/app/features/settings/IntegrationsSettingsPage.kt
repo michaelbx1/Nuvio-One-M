@@ -18,14 +18,14 @@ import nuvio.composeapp.generated.resources.settings_integrations_mdblist_descri
 import nuvio.composeapp.generated.resources.settings_integrations_omdb_description
 import nuvio.composeapp.generated.resources.settings_integrations_section_title
 import nuvio.composeapp.generated.resources.settings_integrations_tmdb_description
+import nuvio.composeapp.generated.resources.settings_ratings_reviews_title
+import nuvio.composeapp.generated.resources.settings_ratings_reviews_description
 import org.jetbrains.compose.resources.stringResource
 
 internal fun LazyListScope.integrationsContent(
     isTablet: Boolean,
     onDebridClick: () -> Unit,
-    onTmdbClick: () -> Unit,
-    onMdbListClick: () -> Unit,
-    onOmdbClick: () -> Unit,
+    onRatingsClick: () -> Unit,
     onDiscordClick: () -> Unit,
 ) {
     item {
@@ -42,6 +42,40 @@ internal fun LazyListScope.integrationsContent(
                     onClick = onDebridClick,
                 )
                 SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.settings_ratings_reviews_title),
+                    description = stringResource(Res.string.settings_ratings_reviews_description),
+                    icon = Icons.Rounded.Theaters,
+                    isTablet = isTablet,
+                    onClick = onRatingsClick,
+                )
+                if (DiscordRpcPlatform.isSupported) {
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.compose_settings_page_discord_rpc),
+                        description = stringResource(Res.string.settings_integrations_discord_description),
+                        icon = Icons.Rounded.Forum,
+                        isTablet = isTablet,
+                        onClick = onDiscordClick,
+                    )
+                }
+            }
+        }
+    }
+}
+
+internal fun LazyListScope.ratingsReviewsContent(
+    isTablet: Boolean,
+    onTmdbClick: () -> Unit,
+    onMdbListClick: () -> Unit,
+    onOmdbClick: () -> Unit,
+) {
+    item {
+        SettingsSection(
+            title = stringResource(Res.string.settings_ratings_reviews_title),
+            isTablet = isTablet,
+        ) {
+            SettingsGroup(isTablet = isTablet) {
                 SettingsNavigationRow(
                     title = stringResource(Res.string.compose_settings_page_tmdb_enrichment),
                     description = stringResource(Res.string.settings_integrations_tmdb_description),
@@ -65,16 +99,6 @@ internal fun LazyListScope.integrationsContent(
                     isTablet = isTablet,
                     onClick = onOmdbClick,
                 )
-                if (DiscordRpcPlatform.isSupported) {
-                    SettingsGroupDivider(isTablet = isTablet)
-                    SettingsNavigationRow(
-                        title = stringResource(Res.string.compose_settings_page_discord_rpc),
-                        description = stringResource(Res.string.settings_integrations_discord_description),
-                        icon = Icons.Rounded.Forum,
-                        isTablet = isTablet,
-                        onClick = onDiscordClick,
-                    )
-                }
             }
         }
     }

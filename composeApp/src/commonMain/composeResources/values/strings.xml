@@ -4222,4 +4222,6 @@
     <string name="music_discover_release_radar">Release Radar</string>
     <string name="music_discover_fans_also_like">Fans also like</string>
     <string name="music_discover_refreshing">Refreshing recommendations…</string>
+    <string name="settings_ratings_reviews_title">Ratings &amp; Reviews</string>
+    <string name="settings_ratings_reviews_description">Manage TMDB, MDBList and OMDb ratings and metadata</string>
 </resources>

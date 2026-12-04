@@ -829,10 +829,14 @@ private fun MobileSettingsScreen(
                 SettingsPage.Integrations -> integrationsContent(
                     isTablet = false,
                     onDebridClick = { onPageChange(SettingsPage.Debrid) },
+                    onRatingsClick = { onPageChange(SettingsPage.RatingsReviews) },
+                    onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
+                )
+                SettingsPage.RatingsReviews -> ratingsReviewsContent(
+                    isTablet = false,
                     onTmdbClick = { onPageChange(SettingsPage.TmdbEnrichment) },
                     onMdbListClick = { onPageChange(SettingsPage.MdbListRatings) },
                     onOmdbClick = { onPageChange(SettingsPage.Omdb) },
-                    onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
                 )
                 SettingsPage.Debrid -> debridSettingsContent(
                     isTablet = false,
@@ -1279,10 +1283,14 @@ private fun TabletSettingsScreen(
                     SettingsPage.Integrations -> integrationsContent(
                         isTablet = true,
                         onDebridClick = { onPageChange(SettingsPage.Debrid) },
+                        onRatingsClick = { onPageChange(SettingsPage.RatingsReviews) },
+                        onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
+                    )
+                    SettingsPage.RatingsReviews -> ratingsReviewsContent(
+                        isTablet = true,
                         onTmdbClick = { onPageChange(SettingsPage.TmdbEnrichment) },
                         onMdbListClick = { onPageChange(SettingsPage.MdbListRatings) },
                         onOmdbClick = { onPageChange(SettingsPage.Omdb) },
-                        onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
                     )
                     SettingsPage.Debrid -> debridSettingsContent(
                         isTablet = true,
