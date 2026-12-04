@@ -95,7 +95,7 @@ object DebridProviders {
     const val PUT_IO_ID = "putio"
     val PutIo = DebridProvider(
         id = PUT_IO_ID, displayName = "Put.io", shortName = "PI",
-        capabilities = emptySet(),
+        capabilities = setOf(DebridProviderCapability.CloudLibrary),
     )
 
     private val registered = listOf(Torbox, Premiumize, RealDebrid, AllDebrid, DebridLink, EasyDebrid, Offcloud, PutIo)
