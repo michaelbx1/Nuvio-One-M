@@ -77,7 +77,7 @@ object DebridProviders {
     const val DEBRID_LINK_ID = "debridlink"
     val DebridLink = DebridProvider(
         id = DEBRID_LINK_ID, displayName = "Debrid-Link", shortName = "DL",
-        capabilities = emptySet(),
+        capabilities = setOf(DebridProviderCapability.CloudLibrary),
     )
 
     private val registered = listOf(Torbox, Premiumize, RealDebrid, AllDebrid, DebridLink)

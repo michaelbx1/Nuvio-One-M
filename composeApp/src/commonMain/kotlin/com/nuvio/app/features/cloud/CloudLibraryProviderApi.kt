@@ -21,6 +21,7 @@ internal object CloudLibraryProviderApis {
         PremiumizeCloudLibraryProviderApi(),
         RealDebridCloudLibraryProviderApi(),
         AllDebridCloudLibraryProviderApi(),
+        DebridLinkCloudLibraryProviderApi(),
     )
 
     fun all(): List<CloudLibraryProviderApi> = registered
