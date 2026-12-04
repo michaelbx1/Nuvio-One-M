@@ -71,7 +71,7 @@ object DebridProviders {
         id = ALL_DEBRID_ID,
         displayName = "AllDebrid",
         shortName = "AD",
-        capabilities = emptySet(),
+        capabilities = setOf(DebridProviderCapability.CloudLibrary),
     )
 
     private val registered = listOf(Torbox, Premiumize, RealDebrid, AllDebrid)

@@ -20,6 +20,7 @@ internal object CloudLibraryProviderApis {
         TorboxCloudLibraryProviderApi(),
         PremiumizeCloudLibraryProviderApi(),
         RealDebridCloudLibraryProviderApi(),
+        AllDebridCloudLibraryProviderApi(),
     )
 
     fun all(): List<CloudLibraryProviderApi> = registered
