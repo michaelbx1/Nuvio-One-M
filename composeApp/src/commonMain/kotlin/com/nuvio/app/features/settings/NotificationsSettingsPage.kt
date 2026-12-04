@@ -71,7 +71,10 @@ internal fun LazyListScope.notificationsSettingsContent(
                         }
                         SettingsSwitchRow(
                             title = title,
-                            description = "Saved preference; catalog monitoring is not connected yet",
+                            description = if (origin == ContentAlertOrigin.IPTV &&
+                                kind in setOf(ContentAlertKind.MOVIE_ADDED, ContentAlertKind.SHOW_ADDED))
+                                "Notify after a successful provider catalog refresh (Android)"
+                            else "Saved preference; catalog monitoring is not connected yet",
                             checked = uiState.contentAlerts.isEnabled(origin, kind),
                             enabled = !uiState.isLoading,
                             isTablet = isTablet,

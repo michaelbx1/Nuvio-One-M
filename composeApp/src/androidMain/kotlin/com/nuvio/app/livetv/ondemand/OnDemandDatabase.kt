@@ -371,6 +371,60 @@ class OnDemandDatabase(private val appContext: Context) :
      * few had changed. The first import of a catalog writes with the search indexes off and builds
      * them once at the end, which is much quicker than keeping them up to date title by title.
      */
+    /** Record additions only after a successful import; retain old IDs to avoid reappearance alerts. */
+    internal fun recordContentAlertAdditions(profileId: Int, playlistId: String): Pair<Int, Int> {
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            db.execSQL("CREATE TABLE IF NOT EXISTS content_alert_seen (profile INTEGER NOT NULL, pl TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(profile, pl, kind, id))")
+            db.execSQL("CREATE TABLE IF NOT EXISTS content_alert_baseline (profile INTEGER NOT NULL, pl TEXT NOT NULL, kind TEXT NOT NULL, PRIMARY KEY(profile, pl, kind))")
+            fun record(kind: VodKind): Int {
+                val args = arrayOf(profileId.toString(), playlistId, kind.key)
+                val baseline = db.rawQuery("SELECT 1 FROM content_alert_baseline WHERE profile = ? AND pl = ? AND kind = ?", args).use { it.moveToFirst() }
+                val count = if (!baseline) 0 else db.rawQuery(
+                    "SELECT COUNT(*) FROM items i WHERE i.pl = ? AND i.kind = ? AND NOT EXISTS (SELECT 1 FROM content_alert_seen s WHERE s.profile = ? AND s.pl = i.pl AND s.kind = i.kind AND s.id = i.id)",
+                    arrayOf(playlistId, kind.key, profileId.toString())
+                ).use { if (it.moveToFirst()) it.getInt(0) else 0 }
+                db.execSQL("INSERT OR IGNORE INTO content_alert_seen(profile, pl, kind, id) SELECT ?, pl, kind, id FROM items WHERE pl = ? AND kind = ?", args)
+                db.execSQL("INSERT OR IGNORE INTO content_alert_baseline(profile, pl, kind) VALUES (?, ?, ?)", args)
+                return count
+            }
+            val counts = record(VodKind.MOVIE) to record(VodKind.SERIES)
+            db.setTransactionSuccessful()
+            return counts
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    internal fun publishContentAlertAdditions(movies: Int, shows: Int) {
+        if (movies <= 0 && shows <= 0) return
+        val manager = androidx.core.app.NotificationManagerCompat.from(appContext)
+        if (!manager.areNotificationsEnabled()) return
+        val channel = "iptv_catalog_additions"
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            val systemManager = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+            systemManager.createNotificationChannel(android.app.NotificationChannel(channel, "IPTV catalog additions", android.app.NotificationManager.IMPORTANCE_DEFAULT))
+        }
+        val body = listOfNotNull(
+            movies.takeIf { it > 0 }?.let { "$it newly added movies" },
+            shows.takeIf { it > 0 }?.let { "$it newly added shows" },
+        ).joinToString(" · ")
+        val intent = appContext.packageManager.getLaunchIntentForPackage(appContext.packageName)
+        val builder = androidx.core.app.NotificationCompat.Builder(appContext, channel)
+            .setSmallIcon(com.nuvio.app.R.drawable.ic_notification_small)
+            .setContentTitle("IPTV catalog updated")
+            .setContentText(body)
+            .setAutoCancel(true)
+        if (intent != null) builder.setContentIntent(android.app.PendingIntent.getActivity(
+            appContext, 0, intent, android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE))
+        try {
+            manager.notify(channel, 1, builder.build())
+        } catch (_: SecurityException) {
+            // Permission may have been revoked since the check above.
+        }
+    }
+
     fun replace(playlistId: String, kind: VodKind, categories: List<Pair<String, String>>, items: Sequence<VodItem>): Int {
         val db = writableDatabase
         val existing = HashMap<String, Long>()

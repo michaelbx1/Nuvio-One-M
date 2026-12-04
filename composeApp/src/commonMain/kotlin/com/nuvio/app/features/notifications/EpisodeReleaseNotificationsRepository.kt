@@ -136,6 +136,10 @@ object EpisodeReleaseNotificationsRepository {
             contentAlerts = _uiState.value.contentAlerts.withEnabled(origin, kind, enabled)
         )
         persist()
+        if (enabled && origin == ContentAlertOrigin.IPTV &&
+            kind in setOf(ContentAlertKind.MOVIE_ADDED, ContentAlertKind.SHOW_ADDED)) {
+            scope.launch { runCatching { EpisodeReleaseNotificationPlatform.requestAuthorization() } }
+        }
     }
 
     fun setEnabled(enabled: Boolean) {

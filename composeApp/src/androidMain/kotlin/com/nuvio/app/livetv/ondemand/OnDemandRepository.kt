@@ -209,6 +209,7 @@ class OnDemandRepository(
         // imports it again straight away (it used to wait up to a day, with On Demand gone from
         // the menu in the meantime).
         dropped.forEach { prefs.setOnDemandImportTime(it, 0L) }
+        val alertProfileId = com.nuvio.app.features.profiles.ProfileRepository.activeProfileId
         val stamps = prefs.onDemandImportTimes()
         val now = System.currentTimeMillis()
         for (pl in playlists) {
@@ -229,6 +230,22 @@ class OnDemandRepository(
             val series = runCatching { importKind(pl, VodKind.SERIES) }
                 .onFailure { Log.w(TAG, "Series for ${pl.name} failed", it); lastProblem = "Couldn't import series from ${pl.name}: ${it.message ?: it.javaClass.simpleName}" }
             val ok = movies.isSuccess && series.isSuccess && lastProblem == null
+            if (ok && alertProfileId == com.nuvio.app.features.profiles.ProfileRepository.activeProfileId) {
+                runCatching {
+                    val alerts = com.nuvio.app.features.notifications.EpisodeReleaseNotificationsRepository
+                    alerts.ensureLoaded()
+                    val counts = db.recordContentAlertAdditions(alertProfileId, pl.id)
+                    val settings = alerts.uiState.value.contentAlerts
+                    if (alertProfileId == com.nuvio.app.features.profiles.ProfileRepository.activeProfileId) {
+                        db.publishContentAlertAdditions(
+                            if (settings.isEnabled(com.nuvio.app.features.notifications.ContentAlertOrigin.IPTV,
+                                    com.nuvio.app.features.notifications.ContentAlertKind.MOVIE_ADDED)) counts.first else 0,
+                            if (settings.isEnabled(com.nuvio.app.features.notifications.ContentAlertOrigin.IPTV,
+                                    com.nuvio.app.features.notifications.ContentAlertKind.SHOW_ADDED)) counts.second else 0,
+                        )
+                    }
+                }.onFailure { Log.w(TAG, "Could not process IPTV content alerts") }
+            }
             lastProblem?.let { problemByPlaylist[pl.id] = it } ?: problemByPlaylist.remove(pl.id)
             // Success: next import in a day. Failure: try again in an hour, not on every start.
             prefs.setOnDemandImportTime(
