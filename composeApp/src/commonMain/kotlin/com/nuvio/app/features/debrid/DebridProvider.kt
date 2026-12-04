@@ -86,7 +86,13 @@ object DebridProviders {
         capabilities = setOf(DebridProviderCapability.ClientResolve),
     )
 
-    private val registered = listOf(Torbox, Premiumize, RealDebrid, AllDebrid, DebridLink, EasyDebrid)
+    const val OFFCLOUD_ID = "offcloud"
+    val Offcloud = DebridProvider(
+        id = OFFCLOUD_ID, displayName = "Offcloud", shortName = "OC",
+        capabilities = emptySet(),
+    )
+
+    private val registered = listOf(Torbox, Premiumize, RealDebrid, AllDebrid, DebridLink, EasyDebrid, Offcloud)
 
     fun all(): List<DebridProvider> = registered
 
