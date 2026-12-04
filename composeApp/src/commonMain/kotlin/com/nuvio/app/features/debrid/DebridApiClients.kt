@@ -549,6 +549,9 @@ object DebridCredentialValidator {
     suspend fun validateProvider(providerId: String, apiKey: String): Boolean {
         val normalized = apiKey.trim()
         if (normalized.isBlank()) return false
+        if (DebridProviders.byId(providerId)?.id == DebridProviders.ALL_DEBRID_ID) {
+            return AllDebridAccountClient.validateApiKey(normalized)
+        }
         return DebridProviderApis.apiFor(providerId)?.validateApiKey(normalized) == true
     }
 }
