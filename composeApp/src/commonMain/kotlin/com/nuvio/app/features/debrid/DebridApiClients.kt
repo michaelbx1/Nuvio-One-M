@@ -561,6 +561,9 @@ object DebridCredentialValidator {
         if (DebridProviders.byId(providerId)?.id == DebridProviders.OFFCLOUD_ID) {
             return OffcloudAccountClient.validateApiKey(normalized)
         }
+        if (DebridProviders.byId(providerId)?.id == DebridProviders.PUT_IO_ID) {
+            return PutIoAccountClient.validateApiKey(normalized)
+        }
         return DebridProviderApis.apiFor(providerId)?.validateApiKey(normalized) == true
     }
 }

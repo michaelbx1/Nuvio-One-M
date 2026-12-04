@@ -92,7 +92,13 @@ object DebridProviders {
         capabilities = emptySet(),
     )
 
-    private val registered = listOf(Torbox, Premiumize, RealDebrid, AllDebrid, DebridLink, EasyDebrid, Offcloud)
+    const val PUT_IO_ID = "putio"
+    val PutIo = DebridProvider(
+        id = PUT_IO_ID, displayName = "Put.io", shortName = "PI",
+        capabilities = emptySet(),
+    )
+
+    private val registered = listOf(Torbox, Premiumize, RealDebrid, AllDebrid, DebridLink, EasyDebrid, Offcloud, PutIo)
 
     fun all(): List<DebridProvider> = registered
 
