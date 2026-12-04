@@ -6,6 +6,7 @@ import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_IMDB
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_LETTERBOXD
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_MAL
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_METACRITIC
+import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_METACRITIC_USER
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_TMDB
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_TOMATOES
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_TRAKT
@@ -50,11 +51,11 @@ private data class MediaRatings(
                 "popcorn", "audience", "tomatoesaudience" -> PROVIDER_AUDIENCE
                 "myanimelist", "mal" -> PROVIDER_MAL
                 PROVIDER_IMDB, PROVIDER_TMDB, PROVIDER_TOMATOES, PROVIDER_METACRITIC,
-                PROVIDER_TRAKT, PROVIDER_LETTERBOXD -> rating.source
+                PROVIDER_TRAKT, PROVIDER_LETTERBOXD, PROVIDER_METACRITIC_USER -> rating.source
                 else -> return@mapNotNull null
             }
             val maximum = when (source) {
-                PROVIDER_IMDB, PROVIDER_MAL -> 10.0
+                PROVIDER_IMDB, PROVIDER_MAL, PROVIDER_METACRITIC_USER -> 10.0
                 PROVIDER_LETTERBOXD -> 5.0
                 else -> 100.0
             }

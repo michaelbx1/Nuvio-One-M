@@ -32,7 +32,17 @@ class MdbListRatingsDecoderTest {
             MetaExternalRating("trakt", 80.0),
             MetaExternalRating("letterboxd", 4.1),
             MetaExternalRating("mal", 8.3),
+            MetaExternalRating("metacriticuser", 8.5),
         ), ratings)
+    }
+
+    @Test
+    fun metacriticUserScoreHasIndependentScaleAndPreference() {
+        val ratings = parseMdbListRatings("""{"ratings":[{"source":"metacritic","value":84},{"source":"metacriticuser","value":11},{"source":"metacriticuser","value":8.7}]}""")
+        assertEquals(listOf(MetaExternalRating("metacritic", 84.0), MetaExternalRating("metacriticuser", 8.7)), ratings)
+        assertEquals(false, MdbListSettings().isProviderEnabled("metacriticuser"))
+        assertEquals(true, MdbListSettings(useMetacritic = false, useMetacriticUser = true).isProviderEnabled("metacriticuser"))
+        assertEquals(false, MdbListSettings(useMetacritic = false, useMetacriticUser = true).isProviderEnabled("metacritic"))
     }
 
     @Test

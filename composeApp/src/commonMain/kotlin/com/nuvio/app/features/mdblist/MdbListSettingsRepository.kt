@@ -25,6 +25,7 @@ object MdbListSettingsRepository {
     private var useTmdb = true
     private var useTomatoes = true
     private var useMetacritic = true
+    private var useMetacriticUser = false
     private var useTrakt = true
     private var useLetterboxd = true
     private var useAudience = true
@@ -91,6 +92,10 @@ object MdbListSettingsRepository {
                 useMetacritic = value
                 MdbListSettingsStorage.saveUseMetacritic(value)
             } else return
+            MdbListMetadataService.PROVIDER_METACRITIC_USER -> if (useMetacriticUser != value) {
+                useMetacriticUser = value
+                MdbListSettingsStorage.saveUseMetacriticUser(value)
+            } else return
             MdbListMetadataService.PROVIDER_TRAKT -> if (useTrakt != value) {
                 useTrakt = value
                 MdbListSettingsStorage.saveUseTrakt(value)
@@ -120,6 +125,7 @@ object MdbListSettingsRepository {
         useTmdb = MdbListSettingsStorage.loadUseTmdb() ?: true
         useTomatoes = MdbListSettingsStorage.loadUseTomatoes() ?: true
         useMetacritic = MdbListSettingsStorage.loadUseMetacritic() ?: true
+        useMetacriticUser = MdbListSettingsStorage.loadUseMetacriticUser() ?: false
         useTrakt = MdbListSettingsStorage.loadUseTrakt() ?: true
         useLetterboxd = MdbListSettingsStorage.loadUseLetterboxd() ?: true
         useAudience = MdbListSettingsStorage.loadUseAudience() ?: true
@@ -136,6 +142,7 @@ object MdbListSettingsRepository {
             useTmdb = useTmdb,
             useTomatoes = useTomatoes,
             useMetacritic = useMetacritic,
+            useMetacriticUser = useMetacriticUser,
             useTrakt = useTrakt,
             useLetterboxd = useLetterboxd,
             useAudience = useAudience,

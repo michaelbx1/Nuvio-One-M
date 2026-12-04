@@ -49,6 +49,7 @@ import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_AUDIENCE
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_IMDB
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_LETTERBOXD
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_METACRITIC
+import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_METACRITIC_USER
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_MAL
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_TMDB
 import com.nuvio.app.features.mdblist.MdbListMetadataService.PROVIDER_TOMATOES
@@ -423,6 +424,14 @@ private val ratingVisuals = listOf(
         logoWidth = 16.dp,
         valueColor = Color(0xFFFFCC33),
         format = ::formatWhole,
+    ),
+    RatingVisuals(
+        source = PROVIDER_METACRITIC_USER,
+        displayName = "Metacritic Users",
+        logo = Res.drawable.rating_metacritic,
+        logoWidth = 16.dp,
+        valueColor = Color(0xFFFFCC33),
+        format = { "${formatOneDecimal(it)}/10" },
     ),
 )
 

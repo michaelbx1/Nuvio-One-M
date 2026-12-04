@@ -8,6 +8,7 @@ object MdbListMetadataService {
     const val PROVIDER_TMDB = "tmdb"
     const val PROVIDER_TOMATOES = "tomatoes"
     const val PROVIDER_METACRITIC = "metacritic"
+    const val PROVIDER_METACRITIC_USER = "metacriticuser"
     const val PROVIDER_TRAKT = "trakt"
     const val PROVIDER_LETTERBOXD = "letterboxd"
     const val PROVIDER_AUDIENCE = "audience"
@@ -18,6 +19,7 @@ object MdbListMetadataService {
         PROVIDER_TMDB,
         PROVIDER_TOMATOES,
         PROVIDER_METACRITIC,
+        PROVIDER_METACRITIC_USER,
         PROVIDER_TRAKT,
         PROVIDER_LETTERBOXD,
         PROVIDER_AUDIENCE,

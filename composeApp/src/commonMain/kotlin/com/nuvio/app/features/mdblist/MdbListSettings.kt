@@ -13,6 +13,7 @@ data class MdbListSettings(
     val useMal: Boolean = true,
     val showOnHero: Boolean = false,
     val accountScope: MdbListAuthScope? = null,
+    val useMetacriticUser: Boolean = false,
 ) {
     val hasApiKey: Boolean
         get() = apiKey.isNotBlank()
@@ -37,6 +38,7 @@ data class MdbListSettings(
             MdbListMetadataService.PROVIDER_TMDB -> useTmdb
             MdbListMetadataService.PROVIDER_TOMATOES -> useTomatoes
             MdbListMetadataService.PROVIDER_METACRITIC -> useMetacritic
+            MdbListMetadataService.PROVIDER_METACRITIC_USER -> useMetacriticUser
             MdbListMetadataService.PROVIDER_TRAKT -> useTrakt
             MdbListMetadataService.PROVIDER_LETTERBOXD -> useLetterboxd
             MdbListMetadataService.PROVIDER_AUDIENCE -> useAudience
