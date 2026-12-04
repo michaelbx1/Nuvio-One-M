@@ -28,6 +28,7 @@ internal object DebridProviderApis {
         TorboxDebridProviderApi(),
         PremiumizeDebridProviderApi(),
         RealDebridProviderApi(),
+        EasyDebridProviderApi(),
     )
 
     fun apiFor(providerId: String?): DebridProviderApi? {
@@ -421,4 +422,17 @@ private fun DebridApiResponse<RealDebridAddTorrentDto>.toFailureForAdd(): Direct
 private fun RealDebridTorrentInfoDto.firstDownloadLink(): String? {
     if (!status.equals("downloaded", ignoreCase = true)) return null
     return links.orEmpty().firstOrNull { it.isNotBlank() }
+}
+
+private class EasyDebridProviderApi : DebridProviderApi {
+    override val provider = DebridProviders.EasyDebrid
+    override suspend fun validateApiKey(apiKey: String) = EasyDebridAccountClient.validateApiKey(apiKey)
+    override suspend fun resolveClientStream(
+        stream: StreamItem, apiKey: String, season: Int?, episode: Int?,
+    ): DirectDebridResolveResult {
+        val resolve = stream.clientResolve ?: return DirectDebridResolveResult.Stale
+        val source = resolve.magnetUri?.takeIf { it.isNotBlank() } ?: buildMagnetUri(resolve)
+            ?: return DirectDebridResolveResult.Stale
+        return EasyDebridAccountClient.resolveSource(apiKey, source)
+    }
 }
